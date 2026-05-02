@@ -1,0 +1,2779 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZATCA QR Invoice Maker</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #17202a;
+      --muted: #687382;
+      --line: #dde4ea;
+      --primary: #9bd8ff;
+      --primary-dark: #0a486a;
+      --danger: #b42318;
+      --ok: #087443;
+      --shadow: 0 8px 22px rgba(20, 32, 45, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.35;
+    }
+
+    .app {
+      width: min(100%, 560px);
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 48px;
+      margin-bottom: 14px;
+    }
+
+    .topbar h1 {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .lang-toggle {
+      min-width: 86px;
+      white-space: nowrap;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .screen-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .menu-card,
+    .card {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .menu-card {
+      min-height: 92px;
+      padding: 18px;
+      color: var(--text);
+      text-align: left;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .card {
+      padding: 14px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .section-head h2,
+    .section-head h3,
+    .card h2,
+    .card h3 {
+      margin: 0;
+      font-size: 16px;
+      letter-spacing: 0;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .small {
+      font-size: 12px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 10px;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .row.wrap {
+      flex-wrap: wrap;
+    }
+
+    .row > * {
+      min-width: 0;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #3a4652;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      font: inherit;
+      padding: 11px 12px;
+      min-height: 43px;
+      outline: none;
+    }
+
+    textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    input[readonly],
+    input:disabled {
+      background: #f7f9fb;
+      color: var(--muted);
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #7dc7f6;
+      box-shadow: 0 0 0 3px rgba(155, 216, 255, 0.35);
+    }
+
+    button {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      font: inherit;
+      font-weight: 800;
+      min-height: 42px;
+      padding: 10px 13px;
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    button.danger {
+      color: var(--danger);
+      border-color: #ffd4d0;
+      background: #fff7f6;
+    }
+
+    button.ghost {
+      border-color: transparent;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .actions button {
+      flex: 1 1 auto;
+    }
+
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .step {
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--muted);
+      padding: 9px 6px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .step.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .list-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 12px;
+      display: grid;
+      gap: 9px;
+    }
+
+    .list-main {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .name {
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: #eef6fb;
+      color: #24506a;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .autocomplete {
+      position: relative;
+      display: grid;
+      gap: 8px;
+    }
+
+    .autocomplete-list {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .autocomplete-option {
+      width: 100%;
+      min-height: 0;
+      display: block;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      border-radius: 0;
+      padding: 10px 12px;
+      text-align: start;
+      background: #fff;
+      box-shadow: none;
+      font-weight: 400;
+    }
+
+    .autocomplete-option:last-child {
+      border-bottom: 0;
+    }
+
+    .autocomplete-option span {
+      display: block;
+    }
+
+    .autocomplete-option.active,
+    .autocomplete-option:hover {
+      background: #eef8ff;
+    }
+
+    .tag-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .status-tag {
+      flex: 1 1 110px;
+      border-color: #d5edf8;
+      color: #31566a;
+      background: #f8fcff;
+    }
+
+    .status-tag.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .table-wrap table th,
+    .table-wrap table td {
+      min-width: 78px;
+    }
+
+    .table-wrap table th:first-child,
+    .table-wrap table td:first-child {
+      min-width: 160px;
+    }
+
+    .items-editor-table {
+      min-width: 706px;
+      width: 100%;
+    }
+
+    .items-editor-table th,
+    .items-editor-table td {
+      vertical-align: middle;
+      padding: 6px 4px;
+    }
+
+    .items-editor-table input,
+    .items-editor-table select {
+      min-height: 30px;
+      padding: 5px 6px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    .items-editor-table .item-cell {
+      display: grid;
+      gap: 4px;
+    }
+
+    .items-editor-table .calc-cell {
+      display: block;
+      min-height: 30px;
+      padding: 6px 2px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .items-editor-table .row-action {
+      min-height: 24px;
+      padding: 2px 0;
+      border: 0;
+      background: transparent;
+      color: var(--danger);
+      font-size: 11px;
+      text-align: start;
+      box-shadow: none;
+    }
+
+    .items-editor-table tbody tr {
+      cursor: pointer;
+    }
+
+    .items-editor-table tbody tr:hover {
+      background: #f7fbff;
+    }
+
+    .discount-row {
+      display: grid;
+      grid-template-columns: 1fr 74px 1fr;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .discount-row .percent-mark {
+      min-height: 43px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f7f9fb;
+      font-weight: 900;
+    }
+
+    .line-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fbfdff;
+      display: grid;
+      gap: 10px;
+    }
+
+    .totals {
+      display: grid;
+      gap: 6px;
+      border-top: 1px solid var(--line);
+      margin-top: 8px;
+      padding-top: 10px;
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-weight: 700;
+    }
+
+    .total-row.grand {
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .preview {
+      display: grid;
+      gap: 12px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .preview-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .qr-box {
+      width: 128px;
+      min-width: 128px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px;
+      background: #fff;
+    }
+
+    .qr-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--line);
+      padding: 8px 4px;
+      text-align: left;
+      vertical-align: top;
+      font-size: 12px;
+    }
+
+    th {
+      color: #3a4652;
+      font-weight: 900;
+      background: #f7f9fb;
+    }
+
+    .num {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .empty {
+      border: 1px dashed #c7d1db;
+      border-radius: 8px;
+      padding: 18px;
+      color: var(--muted);
+      text-align: center;
+      background: #fff;
+    }
+
+    .modal-root:empty {
+      display: none;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: rgba(20, 32, 45, 0.45);
+      display: grid;
+      place-items: end center;
+      padding: 14px;
+    }
+
+    .modal {
+      width: min(100%, 560px);
+      max-height: 92vh;
+      overflow: auto;
+      background: #fff;
+      border-radius: 8px;
+      padding: 14px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.22);
+    }
+
+    .modal h2 {
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+
+    #printArea {
+      display: none;
+    }
+
+    @media (min-width: 720px) {
+      .app {
+        padding: 24px;
+      }
+
+      .home-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .split {
+        grid-template-columns: 1fr;
+      }
+
+      .preview-head {
+        display: grid;
+      }
+
+      .qr-box {
+        width: 116px;
+        min-width: 116px;
+      }
+    }
+
+    @page {
+      size: A4;
+      margin: 7mm;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      .app,
+      .modal-root {
+        display: none !important;
+      }
+
+      #printArea {
+        display: block;
+      }
+
+      .print-sheet {
+        width: 196mm;
+        min-height: 0;
+        margin: 0 auto;
+        color: #111;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 9px;
+        line-height: 1.15;
+        direction: ltr;
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+
+      .print-title {
+        display: flex;
+        justify-content: space-between;
+        gap: 5mm;
+        align-items: flex-start;
+        border-bottom: 1px solid #222;
+        padding-bottom: 2.5mm;
+        margin-bottom: 2.5mm;
+      }
+
+      .print-title h1 {
+        margin: 0 0 1mm;
+        font-size: 14px;
+        letter-spacing: 0;
+      }
+
+      .print-title h2 {
+        margin: 0 0 1mm;
+        font-size: 11px;
+        letter-spacing: 0;
+      }
+
+      .print-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2.5mm;
+        margin-bottom: 2.5mm;
+      }
+
+      .print-box {
+        border: 1px solid #bbb;
+        border-radius: 0;
+        padding: 2mm;
+      }
+
+      .print-box h2 {
+        margin: 0 0 1mm;
+        font-size: 10px;
+      }
+
+      .print-meta {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 2mm;
+        margin-bottom: 4mm;
+      }
+
+      .print-meta div {
+        border: 1px solid #bbb;
+        padding: 2mm;
+      }
+
+      .print-sheet table {
+        font-size: 8px;
+      }
+
+      .print-sheet th,
+      .print-sheet td {
+        border: 1px solid #bbb;
+        padding: 0.9mm;
+      }
+
+      .print-sheet th {
+        background: #f2f2f2 !important;
+        color: #111;
+      }
+
+      .print-bottom {
+        display: grid;
+        grid-template-columns: 27mm 1fr;
+        gap: 3mm;
+        align-items: start;
+        margin-top: 2.5mm;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .print-qr svg {
+        width: 25mm;
+        height: 25mm;
+      }
+
+      .print-totals {
+        margin-left: auto;
+        width: 66mm;
+      }
+
+      .print-totals .total-row {
+        border-bottom: 1px solid #bbb;
+        padding: 0.8mm 0;
+        font-size: 9px;
+        font-weight: 700;
+      }
+
+      .print-totals .total-row.grand {
+        font-size: 9px;
+        font-weight: 700;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar" id="topbar"></header>
+    <main id="app"></main>
+  </div>
+  <div class="modal-root" id="modalRoot"></div>
+  <div id="printArea"></div>
+
+  <script>
+    const STORE = {
+      settings: "zatca-maker.settings",
+      customers: "zatca-maker.customers",
+      items: "zatca-maker.items",
+      invoices: "zatca-maker.invoices",
+      language: "zatca-maker.language"
+    };
+
+    const defaultSettings = {
+      sellerName: "",
+      vatNumber: "",
+      address: "",
+      phone: "",
+      email: "",
+      invoicePrefix: "INV-",
+      nextInvoiceNumber: 1
+    };
+
+    const I18N = {
+      en: {
+        appTitle: "ZATCA QR Invoice Maker",
+        createNewInvoice: "Create New Invoice",
+        invoices: "Invoices",
+        customers: "Customers",
+        settings: "Settings",
+        invoicePreview: "Invoice Preview",
+        back: "Back",
+        customer: "Customer",
+        details: "Details",
+        items: "Items",
+        preview: "Preview",
+        chooseCustomer: "Choose Customer",
+        createCustomer: "Create Customer",
+        searchCustomers: "Search customers",
+        noVatNumber: "No VAT number",
+        noCustomersFound: "No customers found.",
+        noCustomersSaved: "No customers saved.",
+        choose: "Choose",
+        edit: "Edit",
+        next: "Next",
+        previous: "Previous",
+        company: "Company",
+        individual: "Individual",
+        invoiceDetails: "Invoice Details",
+        invoiceNumber: "Invoice Number",
+        invoiceNumberAuto: "Invoice # (Auto)",
+        date: "Date",
+        invoiceDate: "Invoice Date",
+        deliveryDate: "Delivery Date",
+        dueDate: "Due Date",
+        reference: "Reference",
+        paymentStatus: "Payment Status",
+        status: "Status",
+        unpaid: "Unpaid",
+        paid: "Paid",
+        partial: "Partial",
+        overdue: "Overdue",
+        selected: "Selected",
+        referencePlaceholder: "PO, contract, or note",
+        createItem: "Create Item",
+        addFromItemLibrary: "Add from item library",
+        manualItemLine: "Manual Item Line",
+        noItemsAdded: "No items added.",
+        invoiceItems: "Invoice Items",
+        item: "Item",
+        itemName: "Item name",
+        description: "Description",
+        qty: "Qty",
+        price: "Price",
+        discountPercent: "Disc%",
+        net: "Net",
+        vatType: "VAT Type",
+        vatRate: "VAT Rate",
+        vatPercent: "VAT%",
+        vatAmount: "VAT Amount",
+        total: "Total",
+        deleteItem: "Delete Item",
+        sales15: "Sales 15%",
+        zero0: "Zero 0%",
+        exempt0: "Exempt 0%",
+        subtotal: "Subtotal",
+        subtotalBeforeDisc: "Subtotal (Before Disc)",
+        itemDiscounts: "Item Discounts",
+        subtotalAfterDisc: "Subtotal (After Disc)",
+        invoiceDiscount: "Invoice Discount",
+        subtotalBeforeVat: "Subtotal (Before VAT)",
+        totalVat: "Total VAT | الضريبة",
+        grandTotalBilingual: "Grand Total | الإجمالي",
+        vatTotal: "VAT Total",
+        grandTotal: "Grand Total",
+        editItems: "Edit Items",
+        editInvoiceLine: "Edit Invoice Line",
+        saveLine: "Save Line",
+        printSimpleInvoice: "Print Simple Invoice",
+        printB2bTaxInvoice: "Print B2B Tax Invoice",
+        home: "Home",
+        invoice: "Invoice",
+        seller: "Seller",
+        vat: "VAT",
+        delivery: "Delivery",
+        searchInvoices: "Search invoices",
+        noCustomer: "No customer",
+        noSavedInvoices: "No saved invoices.",
+        view: "View",
+        printSimple: "Print Simple",
+        printB2bTax: "Print B2B Tax",
+        delete: "Delete",
+        cancel: "Cancel",
+        invoiceNotFound: "Invoice not found.",
+        sellerSettings: "Seller Settings",
+        sellerName: "Seller Name",
+        vatNumber: "VAT Number",
+        fullAddress: "Full Address",
+        phone: "Phone",
+        email: "Email",
+        invoicePrefix: "Invoice Prefix",
+        nextInvoiceNumber: "Next Invoice Number",
+        saveSettings: "Save Settings",
+        itemLibrary: "Item Library",
+        noLibraryItems: "No library items saved.",
+        editCustomer: "Edit Customer",
+        close: "Close",
+        customerType: "Customer Type",
+        name: "Name",
+        building: "Building",
+        street: "Street",
+        district: "District",
+        city: "City",
+        country: "Country",
+        saudiArabia: "Saudi Arabia",
+        saveCustomer: "Save Customer",
+        editItem: "Edit Item",
+        saveItem: "Save Item",
+        address: "Address",
+        deleteInvoiceConfirm: "Delete invoice",
+        deleteCustomerConfirm: "Delete customer",
+        deleteItemConfirm: "Delete item",
+        sar: "SAR"
+      },
+      ar: {
+        appTitle: "صانع فواتير رمز ZATCA",
+        createNewInvoice: "إنشاء فاتورة جديدة",
+        invoices: "الفواتير",
+        customers: "العملاء",
+        settings: "الإعدادات",
+        invoicePreview: "معاينة الفاتورة",
+        back: "رجوع",
+        customer: "العميل",
+        details: "التفاصيل",
+        items: "الأصناف",
+        preview: "المعاينة",
+        chooseCustomer: "اختيار العميل",
+        createCustomer: "إنشاء عميل",
+        searchCustomers: "بحث في العملاء",
+        noVatNumber: "لا يوجد رقم ضريبي",
+        noCustomersFound: "لم يتم العثور على عملاء.",
+        noCustomersSaved: "لا يوجد عملاء محفوظون.",
+        choose: "اختيار",
+        edit: "تعديل",
+        next: "التالي",
+        previous: "السابق",
+        company: "شركة",
+        individual: "فرد",
+        invoiceDetails: "تفاصيل الفاتورة",
+        invoiceNumber: "رقم الفاتورة",
+        invoiceNumberAuto: "رقم الفاتورة (تلقائي)",
+        date: "التاريخ",
+        invoiceDate: "تاريخ الفاتورة",
+        deliveryDate: "تاريخ التوريد",
+        dueDate: "تاريخ الاستحقاق",
+        reference: "المرجع",
+        paymentStatus: "حالة الدفع",
+        status: "الحالة",
+        unpaid: "غير مدفوع",
+        paid: "مدفوع",
+        partial: "مدفوع جزئيا",
+        overdue: "متأخر",
+        selected: "محدد",
+        referencePlaceholder: "أمر شراء أو عقد أو ملاحظة",
+        createItem: "إنشاء صنف",
+        addFromItemLibrary: "إضافة من مكتبة الأصناف",
+        manualItemLine: "إضافة صنف يدوي",
+        noItemsAdded: "لم تتم إضافة أصناف.",
+        invoiceItems: "أصناف الفاتورة",
+        item: "الصنف",
+        itemName: "اسم الصنف",
+        description: "الوصف",
+        qty: "الكمية",
+        price: "السعر",
+        discountPercent: "خصم%",
+        net: "الصافي",
+        vatType: "نوع الضريبة",
+        vatRate: "نسبة الضريبة",
+        vatPercent: "ضريبة%",
+        vatAmount: "قيمة الضريبة",
+        total: "الإجمالي",
+        deleteItem: "حذف الصنف",
+        sales15: "مبيعات 15%",
+        zero0: "صفرية 0%",
+        exempt0: "معفاة 0%",
+        subtotal: "المجموع الفرعي",
+        subtotalBeforeDisc: "المجموع قبل الخصم",
+        itemDiscounts: "خصومات الأصناف",
+        subtotalAfterDisc: "المجموع بعد الخصم",
+        invoiceDiscount: "خصم الفاتورة",
+        subtotalBeforeVat: "المجموع قبل الضريبة",
+        totalVat: "Total VAT | الضريبة",
+        grandTotalBilingual: "Grand Total | الإجمالي",
+        vatTotal: "إجمالي الضريبة",
+        grandTotal: "الإجمالي النهائي",
+        editItems: "تعديل الأصناف",
+        editInvoiceLine: "تعديل بند الفاتورة",
+        saveLine: "حفظ البند",
+        printSimpleInvoice: "طباعة فاتورة مبسطة",
+        printB2bTaxInvoice: "طباعة فاتورة ضريبية B2B",
+        home: "الرئيسية",
+        invoice: "فاتورة",
+        seller: "البائع",
+        vat: "ضريبة القيمة المضافة",
+        delivery: "التوريد",
+        searchInvoices: "بحث في الفواتير",
+        noCustomer: "لا يوجد عميل",
+        noSavedInvoices: "لا توجد فواتير محفوظة.",
+        view: "عرض",
+        printSimple: "طباعة مبسطة",
+        printB2bTax: "طباعة ضريبية B2B",
+        delete: "حذف",
+        cancel: "إلغاء",
+        invoiceNotFound: "الفاتورة غير موجودة.",
+        sellerSettings: "إعدادات البائع",
+        sellerName: "اسم البائع",
+        vatNumber: "الرقم الضريبي",
+        fullAddress: "العنوان الكامل",
+        phone: "الهاتف",
+        email: "البريد الإلكتروني",
+        invoicePrefix: "بادئة الفاتورة",
+        nextInvoiceNumber: "رقم الفاتورة التالي",
+        saveSettings: "حفظ الإعدادات",
+        itemLibrary: "مكتبة الأصناف",
+        noLibraryItems: "لا توجد أصناف محفوظة.",
+        editCustomer: "تعديل العميل",
+        close: "إغلاق",
+        customerType: "نوع العميل",
+        name: "الاسم",
+        building: "المبنى",
+        street: "الشارع",
+        district: "الحي",
+        city: "المدينة",
+        country: "الدولة",
+        saudiArabia: "السعودية",
+        saveCustomer: "حفظ العميل",
+        editItem: "تعديل الصنف",
+        saveItem: "حفظ الصنف",
+        address: "العنوان",
+        deleteInvoiceConfirm: "حذف الفاتورة",
+        deleteCustomerConfirm: "حذف العميل",
+        deleteItemConfirm: "حذف الصنف",
+        sar: "ر.س"
+      }
+    };
+
+    const PRINT_AR = {
+      "Simple Invoice": "فاتورة مبسطة",
+      "B2B Tax Invoice": "فاتورة ضريبية للأعمال",
+      "Invoice Details": "تفاصيل الفاتورة",
+      "Invoice #": "رقم الفاتورة",
+      "Date": "التاريخ",
+      "Due Date": "تاريخ الاستحقاق",
+      "Delivery Date": "تاريخ التوريد",
+      "Reference": "المرجع",
+      "Payment Status": "حالة الدفع",
+      "Status": "الحالة",
+      "Seller": "البائع",
+      "Customer": "العميل",
+      "VAT": "ضريبة القيمة المضافة",
+      "Address": "العنوان",
+      "Phone": "الهاتف",
+      "Email": "البريد الإلكتروني",
+      "Invoice Date": "تاريخ الفاتورة",
+      "Customer VAT": "الرقم الضريبي للعميل",
+      "#": "م",
+      "Item": "الصنف",
+      "Description": "الوصف",
+      "Qty": "الكمية",
+      "Price": "السعر",
+      "Disc%": "خصم%",
+      "Net": "الصافي",
+      "VAT%": "ضريبة%",
+      "VAT Type": "نوع الضريبة",
+      "Total": "الإجمالي",
+      "Subtotal": "المجموع الفرعي",
+      "Subtotal (Before Disc)": "المجموع قبل الخصم",
+      "Item Discounts": "خصومات الأصناف",
+      "Subtotal (After Disc)": "المجموع بعد الخصم",
+      "Invoice Discount": "خصم الفاتورة",
+      "Subtotal (Before VAT)": "المجموع قبل الضريبة",
+      "Total VAT": "الضريبة",
+      "VAT Total": "إجمالي الضريبة",
+      "Grand Total": "الإجمالي",
+      "Sales 15%": "مبيعات 15%",
+      "Zero 0%": "صفرية 0%",
+      "Exempt 0%": "معفاة 0%",
+      "Unpaid": "غير مدفوع",
+      "Paid": "مدفوع",
+      "Partial": "مدفوع جزئيا",
+      "Overdue": "متأخر"
+    };
+
+    let db = loadDb();
+    let state = {
+      screen: "home",
+      step: 1,
+      draft: null,
+      customerSearch: "",
+      invoiceSearch: "",
+      customerPageSearch: "",
+      viewInvoiceId: null,
+      lang: readLanguage()
+    };
+
+    let modalContext = null;
+
+    function loadDb() {
+      return {
+        settings: readStore(STORE.settings, defaultSettings),
+        customers: readStore(STORE.customers, []),
+        items: readStore(STORE.items, []),
+        invoices: readStore(STORE.invoices, [])
+      };
+    }
+
+    function readStore(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : structuredClone(fallback);
+      } catch (error) {
+        return structuredClone(fallback);
+      }
+    }
+
+    function readLanguage() {
+      return localStorage.getItem(STORE.language) === "ar" ? "ar" : "en";
+    }
+
+    function saveDb() {
+      localStorage.setItem(STORE.settings, JSON.stringify(db.settings));
+      localStorage.setItem(STORE.customers, JSON.stringify(db.customers));
+      localStorage.setItem(STORE.items, JSON.stringify(db.items));
+      localStorage.setItem(STORE.invoices, JSON.stringify(db.invoices));
+    }
+
+    function t(key) {
+      return I18N[state.lang]?.[key] || I18N.en[key] || key;
+    }
+
+    function pt(key) {
+      return key + " | " + (PRINT_AR[key] || key);
+    }
+
+    function pta(key) {
+      return (PRINT_AR[key] || key) + " | " + key;
+    }
+
+    function vatLabel(type) {
+      if (type === "Sales 15%") return t("sales15");
+      if (type === "Zero 0%") return t("zero0");
+      if (type === "Exempt 0%") return t("exempt0");
+      return type || "";
+    }
+
+    function vatPrintLabel(type) {
+      return type ? pt(type) : "";
+    }
+
+    function customerTypeLabel(type) {
+      return type === "individual" ? t("individual") : t("company");
+    }
+
+    function paymentStatusLabel(status) {
+      const key = ["paid", "partial", "overdue"].includes(status) ? status : "unpaid";
+      return t(key);
+    }
+
+    function paymentStatusPrintLabel(status) {
+      const labels = {
+        unpaid: "Unpaid",
+        paid: "Paid",
+        partial: "Partial",
+        overdue: "Overdue"
+      };
+      return pt(labels[status] || labels.unpaid);
+    }
+
+    function setDocumentLanguage() {
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+      document.title = t("appTitle");
+    }
+
+    function toggleLanguage() {
+      state.lang = state.lang === "ar" ? "en" : "ar";
+      localStorage.setItem(STORE.language, state.lang);
+      setDocumentLanguage();
+      render();
+    }
+
+    function uid(prefix) {
+      return prefix + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+    }
+
+    function today() {
+      const date = new Date();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return date.getFullYear() + "-" + month + "-" + day;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function money(value) {
+      return Number(value || 0).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) + " " + t("sar");
+    }
+
+    function printMoney(value) {
+      return Number(value || 0).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) + " SAR";
+    }
+
+    function numberValue(value, fallback = 0) {
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? parsed : fallback;
+    }
+
+    function invoiceNumberFromSettings() {
+      const next = Math.max(1, Math.floor(numberValue(db.settings.nextInvoiceNumber, 1)));
+      return String(db.settings.invoicePrefix || "INV-") + String(next).padStart(4, "0");
+    }
+
+    function compactAddress(customer) {
+      if (!customer) return "";
+      const country = customer.country === "Saudi Arabia" ? t("saudiArabia") : customer.country;
+      return [customer.building, customer.street, customer.district, customer.city, country || t("saudiArabia")]
+        .filter(Boolean)
+        .join(", ");
+    }
+
+    function sellerSnapshot() {
+      return {
+        sellerName: db.settings.sellerName || "",
+        vatNumber: db.settings.vatNumber || "",
+        address: db.settings.address || "",
+        phone: db.settings.phone || "",
+        email: db.settings.email || "",
+        invoicePrefix: db.settings.invoicePrefix || "INV-"
+      };
+    }
+
+    function setScreen(screen) {
+      state.screen = screen;
+      state.viewInvoiceId = null;
+      render();
+    }
+
+    function goBack() {
+      if (state.screen === "create" && state.step > 1) {
+        state.step -= 1;
+      } else {
+        setScreen("home");
+      }
+      render();
+    }
+
+    function renderTopbar() {
+      const titles = {
+        home: t("appTitle"),
+        create: t("createNewInvoice"),
+        invoices: t("invoices"),
+        customers: t("customers"),
+        settings: t("settings"),
+        view: t("invoicePreview")
+      };
+      document.getElementById("topbar").innerHTML = `
+        ${state.screen === "home" ? "<span></span>" : `<button class="ghost" onclick="goBack()">${t("back")}</button>`}
+        <h1 class="${state.screen === "home" ? "title" : "screen-title"}">${titles[state.screen]}</h1>
+        <button class="lang-toggle" onclick="toggleLanguage()">${state.lang === "ar" ? "English" : "العربية"}</button>
+      `;
+    }
+
+    function render() {
+      setDocumentLanguage();
+      renderTopbar();
+      const app = document.getElementById("app");
+      if (state.screen === "home") app.innerHTML = renderHome();
+      if (state.screen === "create") app.innerHTML = renderCreateInvoice();
+      if (state.screen === "invoices") app.innerHTML = renderInvoices();
+      if (state.screen === "customers") app.innerHTML = renderCustomersPage();
+      if (state.screen === "settings") app.innerHTML = renderSettings();
+      if (state.screen === "view") app.innerHTML = renderInvoiceView();
+    }
+
+    function renderKeepingFocus() {
+      const active = document.activeElement;
+      const focusId = active?.dataset?.focusId;
+      const start = typeof active?.selectionStart === "number" ? active.selectionStart : null;
+      const end = typeof active?.selectionEnd === "number" ? active.selectionEnd : null;
+      render();
+      if (!focusId || typeof document.querySelector !== "function") return;
+      const next = document.querySelector(`[data-focus-id="${focusId}"]`);
+      if (!next) return;
+      next.focus({ preventScroll: true });
+      if (start !== null && typeof next.setSelectionRange === "function") {
+        const safeStart = Math.min(start, next.value.length);
+        const safeEnd = Math.min(end ?? start, next.value.length);
+        next.setSelectionRange(safeStart, safeEnd);
+      }
+    }
+
+    function renderHome() {
+      return `
+        <div class="grid home-grid">
+          <button class="menu-card" onclick="startNewInvoice()">${t("createNewInvoice")}</button>
+          <button class="menu-card" onclick="setScreen('invoices')">${t("invoices")}</button>
+          <button class="menu-card" onclick="setScreen('customers')">${t("customers")}</button>
+        </div>
+      `;
+    }
+
+    function startNewInvoice() {
+      const numberIndex = Math.max(1, Math.floor(numberValue(db.settings.nextInvoiceNumber, 1)));
+      state.draft = {
+        editingId: null,
+        savedId: null,
+        numberIndex,
+        numberCommitted: false,
+        number: invoiceNumberFromSettings(),
+        date: today(),
+        deliveryDate: today(),
+        dueDate: today(),
+        reference: "",
+        paymentStatus: "unpaid",
+        invoiceDiscountPercent: 0,
+        customerId: "",
+        customer: null,
+        lines: [],
+        timestamp: localInvoiceTimestamp(today())
+      };
+      state.step = 1;
+      state.customerSearch = "";
+      state.screen = "create";
+      render();
+    }
+
+    function editInvoice(id) {
+      const invoice = db.invoices.find(item => item.id === id);
+      if (!invoice) return;
+      state.draft = {
+        editingId: invoice.id,
+        savedId: invoice.id,
+        numberIndex: null,
+        numberCommitted: true,
+        number: invoice.number,
+        date: invoice.date || today(),
+        deliveryDate: invoice.deliveryDate || invoice.date || today(),
+        dueDate: invoice.dueDate || invoice.deliveryDate || invoice.date || today(),
+        reference: invoice.reference || "",
+        paymentStatus: invoice.paymentStatus || "unpaid",
+        invoiceDiscountPercent: numberValue(invoice.invoiceDiscountPercent, invoice.totals?.invoiceDiscountPercent || 0),
+        customerId: invoice.customerId || "",
+        customer: invoice.customer || null,
+        lines: structuredClone(invoice.lines || []),
+        timestamp: invoice.timestamp || localInvoiceTimestamp(invoice.date || today())
+      };
+      state.step = 1;
+      state.customerSearch = "";
+      state.screen = "create";
+      render();
+    }
+
+    function renderCreateInvoice() {
+      if (!state.draft) startNewInvoice();
+      return `
+        <div class="stepper">
+          ${[t("customer"), t("details"), t("items"), t("preview")].map((label, index) => `
+            <div class="step ${state.step === index + 1 ? "active" : ""}">${index + 1}. ${label}</div>
+          `).join("")}
+        </div>
+        ${state.step === 1 ? renderCustomerStep() : ""}
+        ${state.step === 2 ? renderDetailsStep() : ""}
+        ${state.step === 3 ? renderItemsStep() : ""}
+        ${state.step === 4 ? renderPreviewStep() : ""}
+      `;
+    }
+
+    function renderCustomerStep() {
+      const term = state.customerSearch.trim().toLowerCase();
+      const customers = db.customers.filter(customer => {
+        const haystack = [customer.name, customer.vat, customer.phone, customer.email, customer.city].join(" ").toLowerCase();
+        return haystack.includes(term);
+      });
+      const selected = currentCustomer();
+      return `
+        <div class="grid">
+          <div class="card stack">
+            <div class="section-head">
+              <h2>${t("chooseCustomer")}</h2>
+            </div>
+            <div class="autocomplete">
+              <input data-focus-id="customer-search" placeholder="${t("searchCustomers")}" value="${escapeHtml(state.customerSearch)}" oninput="state.customerSearch=this.value; renderKeepingFocus()" autocomplete="off">
+              <div class="autocomplete-list">
+                ${customers.length ? customers.map(customer => `
+                  <button class="autocomplete-option ${state.draft.customerId === customer.id ? "active" : ""}" onclick="selectCustomer('${customer.id}')">
+                    <span class="name">${escapeHtml(customer.name)}</span>
+                    <span class="small muted">${customerTypeLabel(customer.type)} ${customer.vat ? t("vat") + " " + escapeHtml(customer.vat) : ""}</span>
+                    <span class="small muted">${escapeHtml(compactAddress(customer))}</span>
+                  </button>
+                `).join("") : `
+                  <button class="autocomplete-option" onclick="openCustomerModal(null, true, state.customerSearch)">
+                    <span class="name">${t("createCustomer")}</span>
+                    <span class="small muted">${escapeHtml(state.customerSearch || "")}</span>
+                  </button>
+                `}
+              </div>
+            </div>
+            ${selected ? `
+              <div class="list-card">
+                <div>
+                  <div class="name">${escapeHtml(selected.name)}</div>
+                  <div class="small muted">${escapeHtml(selected.vat || t("noVatNumber"))}</div>
+                  <div class="small muted">${escapeHtml(compactAddress(selected))}</div>
+                </div>
+              </div>
+            ` : ""}
+          </div>
+          <div class="actions">
+            <button class="primary" ${selected ? "" : "disabled"} onclick="state.step=2; render()">${t("next")}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function currentCustomer() {
+      if (!state.draft) return null;
+      return db.customers.find(customer => customer.id === state.draft.customerId) || state.draft.customer || null;
+    }
+
+    function selectCustomer(id) {
+      const customer = db.customers.find(item => item.id === id);
+      if (!customer || !state.draft) return;
+      state.draft.customerId = customer.id;
+      state.draft.customer = structuredClone(customer);
+      state.customerSearch = customer.name;
+      render();
+    }
+
+    function renderDetailsStep() {
+      const draft = state.draft;
+      return `
+        <div class="grid">
+          <div class="card stack">
+            <h2>${t("invoiceDetails")}</h2>
+            <label>${t("invoiceNumberAuto")}
+              <input value="${escapeHtml(draft.number)}" readonly>
+            </label>
+            <label>${t("reference")}
+              <input value="${escapeHtml(draft.reference)}" oninput="updateDraft('reference', this.value)" placeholder="${t("referencePlaceholder")}">
+            </label>
+            <div class="split">
+              <label>${t("invoiceDate")}
+                <input type="date" value="${escapeHtml(draft.date)}" onchange="updateDraft('date', this.value)">
+              </label>
+              <label>${t("deliveryDate")}
+                <input type="date" value="${escapeHtml(draft.deliveryDate)}" onchange="updateDraft('deliveryDate', this.value)">
+              </label>
+            </div>
+            <label>${t("dueDate")}
+              <input type="date" value="${escapeHtml(draft.dueDate || "")}" onchange="updateDraft('dueDate', this.value)">
+            </label>
+            <div class="stack">
+              <label>${t("paymentStatus")}</label>
+              <div class="tag-group">
+                ${["unpaid", "paid", "partial", "overdue"].map(status => `
+                  <button type="button" class="status-tag ${draft.paymentStatus === status ? "active" : ""}" onclick="updateDraft('paymentStatus', '${status}'); render()">${paymentStatusLabel(status)}</button>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+          <div class="actions">
+            <button onclick="state.step=1; render()">${t("previous")}</button>
+            <button class="primary" onclick="state.step=3; render()">${t("next")}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateDraft(field, value) {
+      if (!state.draft) return;
+      state.draft[field] = value;
+      if (field === "date") {
+        state.draft.timestamp = localInvoiceTimestamp(value || today());
+      }
+    }
+
+    function renderItemsStep() {
+      const draft = state.draft;
+      const totals = calculateTotals(draft.lines, draft.invoiceDiscountPercent);
+      return `
+        <div class="grid">
+          <div class="card stack">
+            <div class="section-head">
+              <h2>${t("invoiceItems")}</h2>
+              <button class="primary" onclick="openItemModal(null, true)">${t("createItem")}</button>
+            </div>
+            <select onchange="addLibraryItem(this.value); this.value=''">
+              <option value="">${t("addFromItemLibrary")}</option>
+              ${db.items.map(item => `<option value="${item.id}">${escapeHtml(item.name)} - ${money(item.price)}</option>`).join("")}
+            </select>
+            <button onclick="addManualLine()">${t("manualItemLine")}</button>
+            ${draft.lines.length ? `
+              <div class="table-wrap">
+                <table class="items-editor-table">
+                  <thead>
+                    <tr>
+                      <th>${t("description")}</th>
+                      <th class="num">${t("qty")}</th>
+                      <th class="num">${t("price")}</th>
+                      <th class="num">${t("discountPercent")}</th>
+                      <th class="num">${t("net")}</th>
+                      <th class="num">${t("vatPercent")}</th>
+                      <th class="num">${t("vat")}</th>
+                      <th class="num">${t("total")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${draft.lines.map((line, index) => renderLineEditor(line, index)).join("")}
+                  </tbody>
+                </table>
+              </div>
+            ` : `<div class="empty">${t("noItemsAdded")}</div>`}
+            ${renderTotals(totals, true)}
+          </div>
+          <div class="actions">
+            <button onclick="state.step=2; render()">${t("previous")}</button>
+            <button class="primary" ${draft.lines.length ? "" : "disabled"} onclick="state.step=4; render()">${t("preview")}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLineEditor(line, index) {
+      const calc = calculateLine(line);
+      return `
+        <tr onclick="openLineModal(${index})">
+          <td>
+            <strong>${escapeHtml(line.name || t("itemName"))}</strong>
+            ${line.description ? `<div class="muted">${escapeHtml(line.description)}</div>` : ""}
+          </td>
+          <td class="num">${numberValue(line.qty).toLocaleString("en-US")}</td>
+          <td class="num">${money(line.price)}</td>
+          <td class="num">${numberValue(calc.discountPercent).toLocaleString("en-US")}%</td>
+          <td class="num">${money(calc.net)}</td>
+          <td class="num">${numberValue(line.vatRate).toLocaleString("en-US")}%</td>
+          <td class="num">${money(calc.vat)}</td>
+          <td class="num">${money(calc.total)}</td>
+        </tr>
+      `;
+    }
+
+    function emptyLine() {
+      return {
+        id: uid("line"),
+        itemId: "",
+        name: "",
+        description: "",
+        qty: 1,
+        price: 0,
+        discountPercent: 0,
+        vatType: "Sales 15%",
+        vatRate: 15
+      };
+    }
+
+    function addManualLine() {
+      state.draft.lines.push(emptyLine());
+      render();
+      openLineModal(state.draft.lines.length - 1);
+    }
+
+    function addLibraryItem(id) {
+      const item = db.items.find(entry => entry.id === id);
+      if (!item || !state.draft) return;
+      state.draft.lines.push({
+        id: uid("line"),
+        itemId: item.id,
+        name: item.name,
+        description: item.description || "",
+        qty: 1,
+        price: numberValue(item.price, 0),
+        discountPercent: 0,
+        vatType: item.vatType || "Sales 15%",
+        vatRate: numberValue(item.vatRate, 15)
+      });
+      render();
+    }
+
+    function updateLine(index, field, value) {
+      const line = state.draft.lines[index];
+      if (!line) return;
+      line[field] = ["qty", "price", "vatRate", "discountPercent"].includes(field) ? numberValue(value, 0) : value;
+      if (field === "vatRate") {
+        line.vatType = Number(line.vatRate) === 15 ? "Sales 15%" : Number(line.vatRate) === 0 ? "Zero 0%" : line.vatType;
+      }
+      render();
+    }
+
+    function setLineVatType(index, vatType) {
+      const line = state.draft.lines[index];
+      if (!line) return;
+      line.vatType = vatType;
+      line.vatRate = vatType === "Sales 15%" ? 15 : 0;
+      render();
+    }
+
+    function removeLine(index) {
+      state.draft.lines.splice(index, 1);
+      render();
+    }
+
+    function openLineModal(index) {
+      if (!state.draft || !state.draft.lines[index]) return;
+      const line = state.draft.lines[index];
+      const calc = calculateLine(line);
+      modalContext = { type: "line", index };
+      document.getElementById("modalRoot").innerHTML = `
+        <div class="modal-backdrop">
+          <form class="modal stack" onsubmit="saveLineModal(event)">
+            <div class="section-head">
+              <h2>${t("editInvoiceLine")}</h2>
+              <button type="button" onclick="closeModal()">${t("close")}</button>
+            </div>
+            <label>${t("item")}
+              <input name="name" value="${escapeHtml(line.name)}" placeholder="${t("itemName")}" required>
+            </label>
+            <label>${t("description")}
+              <textarea name="description" placeholder="${t("description")}">${escapeHtml(line.description)}</textarea>
+            </label>
+            <div class="split">
+              <label>${t("qty")}
+                <input type="number" min="0" step="0.01" name="qty" value="${escapeHtml(line.qty)}" required>
+              </label>
+              <label>${t("price")}
+                <input type="number" min="0" step="0.01" name="price" value="${escapeHtml(line.price)}" required>
+              </label>
+            </div>
+            <div class="split">
+              <label>${t("discountPercent")}
+                <input type="number" min="0" max="100" step="0.01" name="discountPercent" value="${escapeHtml(line.discountPercent || 0)}">
+              </label>
+              <label>${t("vatType")}
+                <select name="vatType" onchange="this.form.vatRate.value=this.value==='Sales 15%' ? 15 : 0">
+                  ${["Sales 15%", "Zero 0%", "Exempt 0%"].map(type => `<option value="${type}" ${line.vatType === type ? "selected" : ""}>${vatLabel(type)}</option>`).join("")}
+                </select>
+              </label>
+            </div>
+            <label>${t("vatPercent")}
+              <input type="number" min="0" step="0.01" name="vatRate" value="${escapeHtml(line.vatRate)}" required>
+            </label>
+            <div class="split">
+              <label>${t("net")}
+                <input value="${money(calc.net)}" readonly>
+              </label>
+              <label>${t("vatAmount")}
+                <input value="${money(calc.vat)}" readonly>
+              </label>
+            </div>
+            <label>${t("total")}
+              <input value="${money(calc.total)}" readonly>
+            </label>
+            <div class="actions">
+              <button class="danger" type="button" onclick="deleteLineFromModal()">${t("delete")}</button>
+              <button class="primary" type="submit">${t("saveLine")}</button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    function saveLineModal(event) {
+      event.preventDefault();
+      if (!modalContext || modalContext.type !== "line" || !state.draft) return;
+      const index = modalContext.index;
+      const line = state.draft.lines[modalContext.index];
+      if (!line) return;
+      const data = new FormData(event.target);
+      state.draft.lines[modalContext.index] = {
+        ...line,
+        name: data.get("name").trim(),
+        description: data.get("description").trim(),
+        qty: numberValue(data.get("qty"), 0),
+        price: numberValue(data.get("price"), 0),
+        discountPercent: numberValue(data.get("discountPercent"), 0),
+        vatType: data.get("vatType"),
+        vatRate: numberValue(data.get("vatRate"), 15)
+      };
+      closeModal();
+      render();
+    }
+
+    function deleteLineFromModal() {
+      if (!modalContext || modalContext.type !== "line" || !state.draft) return;
+      const index = modalContext.index;
+      const line = state.draft.lines[index];
+      if (!line) return;
+      openConfirmModal({
+        title: t("deleteItemConfirm"),
+        message: t("deleteItemConfirm") + " " + (line.name || t("item")) + "?",
+        action: () => {
+          state.draft.lines.splice(index, 1);
+          closeModal();
+          render();
+        }
+      });
+    }
+
+    function calculateLine(line) {
+      const qty = Math.max(0, numberValue(line.qty, 0));
+      const price = Math.max(0, numberValue(line.price, 0));
+      const rate = Math.max(0, numberValue(line.vatRate, 0));
+      const discountPercent = Math.min(100, Math.max(0, numberValue(line.discountPercent, 0)));
+      const subtotal = qty * price;
+      const discount = subtotal * discountPercent / 100;
+      const net = Math.max(0, subtotal - discount);
+      const vat = net * rate / 100;
+      return {
+        subtotal,
+        discountPercent,
+        discount,
+        net,
+        vat,
+        total: net + vat
+      };
+    }
+
+    function calculateTotals(lines, invoiceDiscountPercent = 0) {
+      const totals = (lines || []).reduce((total, line) => {
+        const calc = calculateLine(line);
+        total.subtotalBeforeDisc += calc.subtotal;
+        total.itemDiscounts += calc.discount;
+        total.subtotalAfterDisc += calc.net;
+        total.lineVat += calc.vat;
+        total.lineGrand += calc.total;
+        total.vat += calc.vat;
+        total.grand += calc.total;
+        return total;
+      }, {
+        subtotalBeforeDisc: 0,
+        itemDiscounts: 0,
+        subtotalAfterDisc: 0,
+        invoiceDiscountPercent: Math.min(100, Math.max(0, numberValue(invoiceDiscountPercent, 0))),
+        invoiceDiscountAmount: 0,
+        subtotalBeforeVat: 0,
+        lineVat: 0,
+        lineGrand: 0,
+        subtotal: 0,
+        vat: 0,
+        grand: 0
+      });
+      totals.invoiceDiscountAmount = totals.subtotalAfterDisc * totals.invoiceDiscountPercent / 100;
+      totals.subtotalBeforeVat = Math.max(0, totals.subtotalAfterDisc - totals.invoiceDiscountAmount);
+      const discountFactor = totals.subtotalAfterDisc > 0 ? totals.subtotalBeforeVat / totals.subtotalAfterDisc : 1;
+      totals.vat = totals.lineVat * discountFactor;
+      totals.grand = totals.subtotalBeforeVat + totals.vat;
+      totals.subtotal = totals.subtotalBeforeVat;
+      return totals;
+    }
+
+    function totalsForInvoice(invoice) {
+      return calculateTotals(
+        invoice.lines || [],
+        numberValue(invoice.invoiceDiscountPercent, invoice.totals?.invoiceDiscountPercent || 0)
+      );
+    }
+
+    function renderTotals(totals, discountEditor = false) {
+      return `
+        <div class="totals">
+          <div class="total-row"><span>${t("subtotalBeforeDisc")}</span><span>${money(totals.subtotalBeforeDisc)}</span></div>
+          <div class="total-row"><span>${t("itemDiscounts")}</span><span>${money(totals.itemDiscounts)}</span></div>
+          <div class="total-row"><span>${t("subtotalAfterDisc")}</span><span>${money(totals.subtotalAfterDisc)}</span></div>
+          ${discountEditor ? `
+            <div class="discount-row">
+              <label>${t("invoiceDiscount")}
+                <input data-focus-id="invoice-discount" type="number" min="0" max="100" step="0.01" value="${escapeHtml(totals.invoiceDiscountPercent)}" oninput="updateDraft('invoiceDiscountPercent', numberValue(this.value, 0)); renderKeepingFocus()">
+              </label>
+              <div class="percent-mark">%</div>
+              <label>${t("total")}
+                <input value="${money(totals.invoiceDiscountAmount)}" readonly>
+              </label>
+            </div>
+          ` : `<div class="total-row"><span>${t("invoiceDiscount")} ${numberValue(totals.invoiceDiscountPercent).toLocaleString("en-US")}%</span><span>${money(totals.invoiceDiscountAmount)}</span></div>`}
+          <div class="total-row"><span>${t("subtotalBeforeVat")}</span><span>${money(totals.subtotalBeforeVat)}</span></div>
+          <div class="total-row"><span>${t("totalVat")}</span><span>${money(totals.vat)}</span></div>
+          <div class="total-row grand"><span>${t("grandTotalBilingual")}</span><span>${money(totals.grand)}</span></div>
+        </div>
+      `;
+    }
+
+    function renderPrintTotals(totals) {
+      return `
+        <div class="totals">
+          <div class="total-row"><span>${pt("Subtotal (Before Disc)")}</span><span>${printMoney(totals.subtotalBeforeDisc)}</span></div>
+          <div class="total-row"><span>${pt("Item Discounts")}</span><span>${printMoney(totals.itemDiscounts)}</span></div>
+          <div class="total-row"><span>${pt("Subtotal (After Disc)")}</span><span>${printMoney(totals.subtotalAfterDisc)}</span></div>
+          <div class="total-row"><span>${pt("Invoice Discount")} ${numberValue(totals.invoiceDiscountPercent).toLocaleString("en-US")}%</span><span>${printMoney(totals.invoiceDiscountAmount)}</span></div>
+          <div class="total-row"><span>${pt("Subtotal (Before VAT)")}</span><span>${printMoney(totals.subtotalBeforeVat)}</span></div>
+          <div class="total-row"><span>${pt("Total VAT")}</span><span>${printMoney(totals.vat)}</span></div>
+          <div class="total-row"><span>${pt("Grand Total")}</span><span>${printMoney(totals.grand)}</span></div>
+        </div>
+      `;
+    }
+
+    function renderPreviewStep() {
+      const invoice = saveInvoiceFromDraft();
+      return `
+        <div class="grid">
+          ${renderInvoicePreview(invoice, true)}
+          <div class="actions">
+            <button onclick="state.step=3; render()">${t("editItems")}</button>
+            <button onclick="printInvoice('${invoice.id}', 'simple')">${t("printSimpleInvoice")}</button>
+            <button class="primary" onclick="printInvoice('${invoice.id}', 'tax')">${t("printB2bTaxInvoice")}</button>
+            <button onclick="setScreen('home')">${t("home")}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveInvoiceFromDraft() {
+      const draft = state.draft;
+      const customer = currentCustomer();
+      const totals = calculateTotals(draft.lines, draft.invoiceDiscountPercent);
+      const seller = sellerSnapshot();
+      const invoice = {
+        id: draft.savedId || draft.editingId || uid("invoice"),
+        number: draft.number,
+        date: draft.date,
+        deliveryDate: draft.deliveryDate,
+        dueDate: draft.dueDate,
+        reference: draft.reference,
+        paymentStatus: draft.paymentStatus || "unpaid",
+        invoiceDiscountPercent: totals.invoiceDiscountPercent,
+        customerId: draft.customerId,
+        customer: customer ? structuredClone(customer) : null,
+        seller,
+        lines: structuredClone(draft.lines).map(line => ({ ...line, ...calculateLine(line) })),
+        totals,
+        timestamp: draft.timestamp || localInvoiceTimestamp(draft.date || today()),
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      invoice.qrData = createZatcaQrBase64(invoice);
+
+      const existingIndex = db.invoices.findIndex(item => item.id === invoice.id);
+      if (existingIndex >= 0) {
+        invoice.createdAt = db.invoices[existingIndex].createdAt || invoice.createdAt;
+        db.invoices[existingIndex] = invoice;
+      } else {
+        db.invoices.unshift(invoice);
+        if (!draft.numberCommitted) {
+          const next = Math.max(numberValue(db.settings.nextInvoiceNumber, 1), numberValue(draft.numberIndex, 1) + 1);
+          db.settings.nextInvoiceNumber = next;
+          draft.numberCommitted = true;
+        }
+      }
+      draft.savedId = invoice.id;
+      saveDb();
+      return invoice;
+    }
+
+    function renderInvoicePreview(invoice, screenMode) {
+      const customer = invoice.customer || {};
+      const seller = invoice.seller || sellerSnapshot();
+      const totals = totalsForInvoice(invoice);
+      const title = screenMode ? t("invoicePreview") : t("invoice");
+      return `
+        <div class="preview">
+          <div class="preview-head">
+            <div>
+              <h2>${title}</h2>
+              <div class="name">${escapeHtml(invoice.number)}</div>
+              <div class="small muted">${t("invoiceDate")} ${escapeHtml(invoice.date || "")}</div>
+              <div class="small muted">${t("deliveryDate")} ${escapeHtml(invoice.deliveryDate || "")}</div>
+              <div class="small muted">${t("dueDate")} ${escapeHtml(invoice.dueDate || "")}</div>
+              ${invoice.reference ? `<div class="small muted">${t("reference")} ${escapeHtml(invoice.reference)}</div>` : ""}
+              <div class="small muted">${t("status")} ${paymentStatusLabel(invoice.paymentStatus || "unpaid")}</div>
+            </div>
+            <div class="qr-box">${qrSvg(invoice.qrData || createZatcaQrBase64(invoice))}</div>
+          </div>
+          <div class="split">
+            <div>
+              <h3>${t("seller")}</h3>
+              <div class="small">${escapeHtml(seller.sellerName || "")}</div>
+              <div class="small muted">${t("vat")} ${escapeHtml(seller.vatNumber || "")}</div>
+              <div class="small muted">${escapeHtml(seller.address || "")}</div>
+            </div>
+            <div>
+              <h3>${t("customer")}</h3>
+              <div class="small">${escapeHtml(customer.name || "")}</div>
+              <div class="small muted">${t("vat")} ${escapeHtml(customer.vat || "")}</div>
+              <div class="small muted">${escapeHtml(compactAddress(customer))}</div>
+            </div>
+          </div>
+          ${renderInvoiceTable(invoice)}
+          ${renderTotals(totals)}
+          <div class="pill">${t("status")} ${paymentStatusLabel(invoice.paymentStatus || "unpaid")}</div>
+        </div>
+      `;
+    }
+
+    function renderInvoiceTable(invoice) {
+      const rows = (invoice.lines || []).map(line => {
+        const calc = calculateLine(line);
+        return `
+          <tr>
+            <td>
+              <strong>${escapeHtml(line.name)}</strong>
+              ${line.description ? `<div class="muted">${escapeHtml(line.description)}</div>` : ""}
+            </td>
+            <td class="num">${numberValue(line.qty).toLocaleString("en-US")}</td>
+            <td class="num">${money(line.price)}</td>
+            <td class="num">${numberValue(calc.discountPercent).toLocaleString("en-US")}%</td>
+            <td class="num">${money(calc.net)}</td>
+            <td class="num">${numberValue(line.vatRate).toLocaleString("en-US")}%</td>
+            <td class="num">${money(calc.vat)}</td>
+            <td class="num">${money(calc.total)}</td>
+          </tr>
+        `;
+      }).join("");
+      return `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>${t("description")}</th>
+                <th class="num">${t("qty")}</th>
+                <th class="num">${t("price")}</th>
+                <th class="num">${t("discountPercent")}</th>
+                <th class="num">${t("net")}</th>
+                <th class="num">${t("vatPercent")}</th>
+                <th class="num">${t("vat")}</th>
+                <th class="num">${t("total")}</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderInvoices() {
+      const term = state.invoiceSearch.trim().toLowerCase();
+      const invoices = db.invoices.filter(invoice => {
+        const customer = invoice.customer || {};
+        const haystack = [invoice.number, invoice.date, invoice.reference, customer.name, customer.vat].join(" ").toLowerCase();
+        return haystack.includes(term);
+      });
+      return `
+        <div class="grid">
+          <div class="card stack">
+            <div class="autocomplete">
+              <input data-focus-id="invoice-search" placeholder="${t("searchInvoices")}" value="${escapeHtml(state.invoiceSearch)}" oninput="state.invoiceSearch=this.value; renderKeepingFocus()" autocomplete="off">
+              <div class="autocomplete-list">
+                ${invoices.length ? invoices.map(invoice => `
+                  <button class="autocomplete-option" onclick="selectInvoiceSearch('${invoice.id}')">
+                    <span class="name">${escapeHtml(invoice.number)}</span>
+                    <span class="small muted">${escapeHtml(invoice.customer?.name || t("noCustomer"))} ${escapeHtml(invoice.date || "")}</span>
+                    <span class="small muted">${money(totalsForInvoice(invoice).grand)} ${paymentStatusLabel(invoice.paymentStatus || "unpaid")}</span>
+                  </button>
+                `).join("") : `<div class="empty">${t("noSavedInvoices")}</div>`}
+              </div>
+            </div>
+            <div class="list">
+              ${invoices.length ? invoices.map(invoice => `
+                <div class="list-card">
+                  <div class="list-main">
+                    <div>
+                      <div class="name">${escapeHtml(invoice.number)}</div>
+                      <div class="small muted">${escapeHtml(invoice.customer?.name || t("noCustomer"))} ${escapeHtml(invoice.date || "")}</div>
+                      <div class="small muted">${money(totalsForInvoice(invoice).grand)}</div>
+                    </div>
+                    <span class="pill">${paymentStatusLabel(invoice.paymentStatus || "unpaid")}</span>
+                  </div>
+                  <div class="actions">
+                    <button class="primary" onclick="viewInvoice('${invoice.id}')">${t("view")}</button>
+                    <button onclick="editInvoice('${invoice.id}')">${t("edit")}</button>
+                    <button onclick="printInvoice('${invoice.id}', 'simple')">${t("printSimple")}</button>
+                    <button onclick="printInvoice('${invoice.id}', 'tax')">${t("printB2bTax")}</button>
+                    <button class="danger" onclick="deleteInvoice('${invoice.id}')">${t("delete")}</button>
+                  </div>
+                </div>
+              `).join("") : `<div class="empty">${t("noSavedInvoices")}</div>`}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectInvoiceSearch(id) {
+      const invoice = db.invoices.find(item => item.id === id);
+      if (!invoice) return;
+      state.invoiceSearch = invoice.number;
+      render();
+    }
+
+    function viewInvoice(id) {
+      state.viewInvoiceId = id;
+      state.screen = "view";
+      render();
+    }
+
+    function renderInvoiceView() {
+      const invoice = db.invoices.find(item => item.id === state.viewInvoiceId);
+      if (!invoice) return `<div class="empty">${t("invoiceNotFound")}</div>`;
+      return `
+        <div class="grid">
+          ${renderInvoicePreview(invoice, true)}
+          <div class="actions">
+            <button onclick="editInvoice('${invoice.id}')">${t("edit")}</button>
+            <button onclick="printInvoice('${invoice.id}', 'simple')">${t("printSimpleInvoice")}</button>
+            <button class="primary" onclick="printInvoice('${invoice.id}', 'tax')">${t("printB2bTaxInvoice")}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function deleteInvoice(id) {
+      const invoice = db.invoices.find(item => item.id === id);
+      if (!invoice) return;
+      openConfirmModal({
+        title: t("deleteInvoiceConfirm"),
+        message: t("deleteInvoiceConfirm") + " " + invoice.number + "?",
+        action: () => {
+          db.invoices = db.invoices.filter(item => item.id !== id);
+          saveDb();
+          render();
+        }
+      });
+    }
+
+    function renderCustomersPage() {
+      const term = state.customerPageSearch.trim().toLowerCase();
+      const customers = db.customers.filter(customer => {
+        const haystack = [customer.name, customer.vat, customer.phone, customer.email, customer.city].join(" ").toLowerCase();
+        return haystack.includes(term);
+      });
+      return `
+        <div class="grid">
+          <div class="card stack">
+            <div class="section-head">
+              <h2>${t("customers")}</h2>
+              <button class="primary" onclick="openCustomerModal(null, false)">${t("createCustomer")}</button>
+            </div>
+            <div class="autocomplete">
+              <input data-focus-id="customers-page-search" placeholder="${t("searchCustomers")}" value="${escapeHtml(state.customerPageSearch)}" oninput="state.customerPageSearch=this.value; renderKeepingFocus()" autocomplete="off">
+              <div class="autocomplete-list">
+                ${customers.length ? customers.map(customer => `
+                  <button class="autocomplete-option" onclick="selectCustomerPageSearch('${customer.id}')">
+                    <span class="name">${escapeHtml(customer.name)}</span>
+                    <span class="small muted">${customerTypeLabel(customer.type)} ${customer.vat ? t("vat") + " " + escapeHtml(customer.vat) : ""}</span>
+                    <span class="small muted">${escapeHtml(compactAddress(customer))}</span>
+                  </button>
+                `).join("") : `
+                  <button class="autocomplete-option" onclick="openCustomerModal(null, false, state.customerPageSearch)">
+                    <span class="name">${t("createCustomer")}</span>
+                    <span class="small muted">${escapeHtml(state.customerPageSearch || "")}</span>
+                  </button>
+                `}
+              </div>
+            </div>
+            <div class="list">
+              ${customers.length ? customers.map(customer => `
+                <div class="list-card">
+                  <div>
+                    <div class="name">${escapeHtml(customer.name)}</div>
+                    <div class="small muted">${customerTypeLabel(customer.type)} ${customer.vat ? t("vat") + " " + escapeHtml(customer.vat) : ""}</div>
+                    <div class="small muted">${escapeHtml(compactAddress(customer))}</div>
+                    <div class="small muted">${escapeHtml(customer.phone || "")} ${escapeHtml(customer.email || "")}</div>
+                  </div>
+                  <div class="actions">
+                    <button onclick="openCustomerModal('${customer.id}', false)">${t("edit")}</button>
+                    <button class="danger" onclick="deleteCustomer('${customer.id}')">${t("delete")}</button>
+                  </div>
+                </div>
+              `).join("") : `<div class="empty">${t("noCustomersSaved")}</div>`}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectCustomerPageSearch(id) {
+      const customer = db.customers.find(item => item.id === id);
+      if (!customer) return;
+      state.customerPageSearch = customer.name;
+      render();
+    }
+
+    function deleteCustomer(id) {
+      const customer = db.customers.find(item => item.id === id);
+      if (!customer) return;
+      openConfirmModal({
+        title: t("deleteCustomerConfirm"),
+        message: t("deleteCustomerConfirm") + " " + customer.name + "?",
+        action: () => {
+          db.customers = db.customers.filter(item => item.id !== id);
+          saveDb();
+          render();
+        }
+      });
+    }
+
+    function renderSettings() {
+      const settings = db.settings;
+      return `
+        <div class="grid">
+          <form class="card stack" onsubmit="saveSettings(event)">
+            <h2>${t("sellerSettings")}</h2>
+            <label>${t("sellerName")}
+              <input name="sellerName" value="${escapeHtml(settings.sellerName)}" required>
+            </label>
+            <label>${t("vatNumber")}
+              <input name="vatNumber" value="${escapeHtml(settings.vatNumber)}" required>
+            </label>
+            <label>${t("fullAddress")}
+              <textarea name="address" required>${escapeHtml(settings.address)}</textarea>
+            </label>
+            <div class="split">
+              <label>${t("phone")}
+                <input name="phone" value="${escapeHtml(settings.phone)}">
+              </label>
+              <label>${t("email")}
+                <input type="email" name="email" value="${escapeHtml(settings.email)}">
+              </label>
+            </div>
+            <div class="split">
+              <label>${t("invoicePrefix")}
+                <input name="invoicePrefix" value="${escapeHtml(settings.invoicePrefix)}" required>
+              </label>
+              <label>${t("nextInvoiceNumber")}
+                <input type="number" min="1" step="1" name="nextInvoiceNumber" value="${escapeHtml(settings.nextInvoiceNumber)}" required>
+              </label>
+            </div>
+            <button class="primary" type="submit">${t("saveSettings")}</button>
+          </form>
+
+          <div class="card stack">
+            <div class="section-head">
+              <h2>${t("itemLibrary")}</h2>
+              <button class="primary" onclick="openItemModal(null, false)">${t("createItem")}</button>
+            </div>
+            <div class="list">
+              ${db.items.length ? db.items.map(item => `
+                <div class="list-card">
+                  <div class="list-main">
+                    <div>
+                      <div class="name">${escapeHtml(item.name)}</div>
+                      <div class="small muted">${escapeHtml(item.description || "")}</div>
+                      <div class="small muted">${money(item.price)} ${vatLabel(item.vatType || "Sales 15%")}</div>
+                    </div>
+                  </div>
+                  <div class="actions">
+                    <button onclick="openItemModal('${item.id}', false)">${t("edit")}</button>
+                    <button class="danger" onclick="deleteItem('${item.id}')">${t("delete")}</button>
+                  </div>
+                </div>
+              `).join("") : `<div class="empty">${t("noLibraryItems")}</div>`}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveSettings(event) {
+      event.preventDefault();
+      const data = new FormData(event.target);
+      db.settings = {
+        sellerName: data.get("sellerName").trim(),
+        vatNumber: data.get("vatNumber").trim(),
+        address: data.get("address").trim(),
+        phone: data.get("phone").trim(),
+        email: data.get("email").trim(),
+        invoicePrefix: data.get("invoicePrefix").trim() || "INV-",
+        nextInvoiceNumber: Math.max(1, Math.floor(numberValue(data.get("nextInvoiceNumber"), 1)))
+      };
+      saveDb();
+      render();
+    }
+
+    function deleteItem(id) {
+      const item = db.items.find(entry => entry.id === id);
+      if (!item) return;
+      openConfirmModal({
+        title: t("deleteItemConfirm"),
+        message: t("deleteItemConfirm") + " " + item.name + "?",
+        action: () => {
+          db.items = db.items.filter(entry => entry.id !== id);
+          saveDb();
+          render();
+        }
+      });
+    }
+
+    function openCustomerModal(id, selectAfterSave, defaultName = "") {
+      const customer = db.customers.find(item => item.id === id) || {
+        id: "",
+        type: "company",
+        name: String(defaultName || "").trim(),
+        vat: "",
+        building: "",
+        street: "",
+        district: "",
+        city: "",
+        country: "Saudi Arabia",
+        phone: "",
+        email: ""
+      };
+      modalContext = { type: "customer", id, selectAfterSave };
+      document.getElementById("modalRoot").innerHTML = `
+        <div class="modal-backdrop">
+          <form class="modal stack" onsubmit="saveCustomerModal(event)">
+            <div class="section-head">
+              <h2>${id ? t("editCustomer") : t("createCustomer")}</h2>
+              <button type="button" onclick="closeModal()">${t("close")}</button>
+            </div>
+            <label>${t("customerType")}
+              <select name="type">
+                <option value="company" ${customer.type === "company" ? "selected" : ""}>${t("company")}</option>
+                <option value="individual" ${customer.type === "individual" ? "selected" : ""}>${t("individual")}</option>
+              </select>
+            </label>
+            <label>${t("name")}
+              <input name="name" value="${escapeHtml(customer.name)}" required>
+            </label>
+            <label>${t("vatNumber")}
+              <input name="vat" value="${escapeHtml(customer.vat)}">
+            </label>
+            <div class="split">
+              <label>${t("building")}
+                <input name="building" value="${escapeHtml(customer.building)}">
+              </label>
+              <label>${t("street")}
+                <input name="street" value="${escapeHtml(customer.street)}">
+              </label>
+            </div>
+            <div class="split">
+              <label>${t("district")}
+                <input name="district" value="${escapeHtml(customer.district)}">
+              </label>
+              <label>${t("city")}
+                <input name="city" value="${escapeHtml(customer.city)}">
+              </label>
+            </div>
+            <label>${t("country")}
+              <input name="country" value="${t("saudiArabia")}" readonly>
+            </label>
+            <div class="split">
+              <label>${t("phone")}
+                <input name="phone" value="${escapeHtml(customer.phone)}">
+              </label>
+              <label>${t("email")}
+                <input type="email" name="email" value="${escapeHtml(customer.email)}">
+              </label>
+            </div>
+            <button class="primary" type="submit">${t("saveCustomer")}</button>
+          </form>
+        </div>
+      `;
+    }
+
+    function saveCustomerModal(event) {
+      event.preventDefault();
+      const data = new FormData(event.target);
+      const customer = {
+        id: modalContext.id || uid("customer"),
+        type: data.get("type"),
+        name: data.get("name").trim(),
+        vat: data.get("vat").trim(),
+        building: data.get("building").trim(),
+        street: data.get("street").trim(),
+        district: data.get("district").trim(),
+        city: data.get("city").trim(),
+        country: "Saudi Arabia",
+        phone: data.get("phone").trim(),
+        email: data.get("email").trim()
+      };
+      const index = db.customers.findIndex(item => item.id === customer.id);
+      if (index >= 0) db.customers[index] = customer;
+      else db.customers.unshift(customer);
+      if (modalContext.selectAfterSave && state.draft) {
+        state.draft.customerId = customer.id;
+        state.draft.customer = structuredClone(customer);
+      }
+      saveDb();
+      closeModal();
+      render();
+    }
+
+    function openItemModal(id, addToInvoice) {
+      const item = db.items.find(entry => entry.id === id) || {
+        id: "",
+        name: "",
+        description: "",
+        price: 0,
+        vatType: "Sales 15%",
+        vatRate: 15
+      };
+      modalContext = { type: "item", id, addToInvoice };
+      document.getElementById("modalRoot").innerHTML = `
+        <div class="modal-backdrop">
+          <form class="modal stack" onsubmit="saveItemModal(event)">
+            <div class="section-head">
+              <h2>${id ? t("editItem") : t("createItem")}</h2>
+              <button type="button" onclick="closeModal()">${t("close")}</button>
+            </div>
+            <label>${t("item")}
+              <input name="name" value="${escapeHtml(item.name)}" required>
+            </label>
+            <label>${t("description")}
+              <textarea name="description">${escapeHtml(item.description)}</textarea>
+            </label>
+            <label>${t("price")}
+              <input type="number" min="0" step="0.01" name="price" value="${escapeHtml(item.price)}" required>
+            </label>
+            <div class="split">
+              <label>${t("vatType")}
+                <select name="vatType" onchange="this.form.vatRate.value=this.value==='Sales 15%' ? 15 : 0">
+                  <option value="Sales 15%" ${item.vatType === "Sales 15%" ? "selected" : ""}>${t("sales15")}</option>
+                  <option value="Zero 0%" ${item.vatType === "Zero 0%" ? "selected" : ""}>${t("zero0")}</option>
+                  <option value="Exempt 0%" ${item.vatType === "Exempt 0%" ? "selected" : ""}>${t("exempt0")}</option>
+                </select>
+              </label>
+              <label>${t("vatRate")}
+                <input type="number" min="0" step="0.01" name="vatRate" value="${escapeHtml(item.vatRate)}" required>
+              </label>
+            </div>
+            <button class="primary" type="submit">${t("saveItem")}</button>
+          </form>
+        </div>
+      `;
+    }
+
+    function saveItemModal(event) {
+      event.preventDefault();
+      const data = new FormData(event.target);
+      const item = {
+        id: modalContext.id || uid("item"),
+        name: data.get("name").trim(),
+        description: data.get("description").trim(),
+        price: numberValue(data.get("price"), 0),
+        vatType: data.get("vatType"),
+        vatRate: numberValue(data.get("vatRate"), 15)
+      };
+      const index = db.items.findIndex(entry => entry.id === item.id);
+      if (index >= 0) db.items[index] = item;
+      else db.items.unshift(item);
+      if (modalContext.addToInvoice && state.draft) {
+        state.draft.lines.push({
+          id: uid("line"),
+          itemId: item.id,
+          name: item.name,
+          description: item.description,
+          qty: 1,
+          price: item.price,
+          discountPercent: 0,
+          vatType: item.vatType,
+          vatRate: item.vatRate
+        });
+      }
+      saveDb();
+      closeModal();
+      render();
+    }
+
+    function openConfirmModal({ title, message, action }) {
+      modalContext = { type: "confirm", action };
+      document.getElementById("modalRoot").innerHTML = `
+        <div class="modal-backdrop">
+          <div class="modal stack" role="dialog" aria-modal="true">
+            <div class="section-head">
+              <h2>${escapeHtml(title)}</h2>
+              <button type="button" onclick="closeModal()">${t("close")}</button>
+            </div>
+            <div class="list-card">
+              <div class="name">${escapeHtml(message)}</div>
+            </div>
+            <div class="actions">
+              <button type="button" onclick="closeModal()">${t("cancel")}</button>
+              <button class="danger" type="button" onclick="runConfirmAction()">${t("delete")}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function runConfirmAction() {
+      if (!modalContext || modalContext.type !== "confirm") return;
+      const action = modalContext.action;
+      modalContext = null;
+      document.getElementById("modalRoot").innerHTML = "";
+      if (typeof action === "function") action();
+    }
+
+    function closeModal() {
+      modalContext = null;
+      document.getElementById("modalRoot").innerHTML = "";
+    }
+
+    function localInvoiceTimestamp(dateValue) {
+      const now = new Date();
+      const datePart = dateValue || today();
+      const timePart = [
+        String(now.getHours()).padStart(2, "0"),
+        String(now.getMinutes()).padStart(2, "0"),
+        String(now.getSeconds()).padStart(2, "0")
+      ].join(":");
+      const offsetMinutes = -now.getTimezoneOffset();
+      const sign = offsetMinutes >= 0 ? "+" : "-";
+      const absolute = Math.abs(offsetMinutes);
+      const offset = sign + String(Math.floor(absolute / 60)).padStart(2, "0") + ":" + String(absolute % 60).padStart(2, "0");
+      return datePart + "T" + timePart + offset;
+    }
+
+    function createZatcaQrBase64(invoice) {
+      const seller = invoice.seller || sellerSnapshot();
+      const totals = totalsForInvoice(invoice);
+      const values = [
+        seller.sellerName || "",
+        seller.vatNumber || "",
+        invoice.timestamp || localInvoiceTimestamp(invoice.date || today()),
+        totals.grand.toFixed(2),
+        totals.vat.toFixed(2)
+      ];
+      const encoder = new TextEncoder();
+      const bytes = [];
+      values.forEach((value, index) => {
+        const valueBytes = Array.from(encoder.encode(String(value)));
+        bytes.push(index + 1, valueBytes.length, ...valueBytes);
+      });
+      let binary = "";
+      bytes.forEach(byte => binary += String.fromCharCode(byte));
+      return btoa(binary);
+    }
+
+    function printInvoice(id, type) {
+      const invoice = db.invoices.find(item => item.id === id);
+      if (!invoice) return;
+      document.getElementById("printArea").innerHTML = renderPrintableInvoice(invoice, type);
+      setTimeout(() => window.print(), 50);
+    }
+
+    function renderPrintableInvoice(invoice, type) {
+      const seller = invoice.seller || sellerSnapshot();
+      const customer = invoice.customer || {};
+      const tax = type === "tax";
+      const totals = totalsForInvoice(invoice);
+      return `
+        <section class="print-sheet">
+          <div class="print-title">
+            <div>
+              ${tax ? `<h2>${pt("Invoice Details")}</h2>` : `<h1>${pt("Simple Invoice")}</h1>`}
+              <strong>${pt("Invoice #")}: ${escapeHtml(invoice.number)}</strong><br>
+              ${pt("Invoice Date")}: ${escapeHtml(invoice.date || "")}<br>
+              ${pt("Delivery Date")}: ${escapeHtml(invoice.deliveryDate || "")}<br>
+              ${pt("Due Date")}: ${escapeHtml(invoice.dueDate || "")}<br>
+              ${pta("Reference")}: ${escapeHtml(invoice.reference || "")}<br>
+              ${pt("Payment Status")}: ${paymentStatusPrintLabel(invoice.paymentStatus || "unpaid")}
+            </div>
+          </div>
+
+          <div class="print-grid">
+            <div class="print-box">
+              <h2>${pt("Seller")}</h2>
+              <strong>${escapeHtml(seller.sellerName || "")}</strong><br>
+              ${tax ? `${pt("VAT")}: ${escapeHtml(seller.vatNumber || "")}<br>${pt("Address")}: ${escapeHtml(seller.address || "")}<br>` : ""}
+              ${pt("Phone")}: ${escapeHtml(seller.phone || "")}<br>
+              ${pt("Email")}: ${escapeHtml(seller.email || "")}
+            </div>
+            <div class="print-box">
+              <h2>${pt("Customer")}</h2>
+              <strong>${escapeHtml(customer.name || "")}</strong><br>
+              ${tax ? `${pt("VAT")}: ${escapeHtml(customer.vat || "")}<br>${pt("Address")}: ${escapeHtml(compactAddress(customer))}<br>` : ""}
+              ${pt("Phone")}: ${escapeHtml(customer.phone || "")}<br>
+              ${pt("Email")}: ${escapeHtml(customer.email || "")}
+            </div>
+          </div>
+
+          ${renderPrintableTable(invoice)}
+          <div class="print-bottom">
+            <div class="print-qr">${qrSvg(invoice.qrData || createZatcaQrBase64(invoice))}</div>
+            <div class="print-totals">
+              ${renderPrintTotals(totals)}
+              <div class="total-row"><span>${pt("Status")}</span><span>${paymentStatusPrintLabel(invoice.paymentStatus || "unpaid")}</span></div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderPrintableTable(invoice) {
+      const rows = (invoice.lines || []).map((line, index) => {
+        const calc = calculateLine(line);
+        return `
+          <tr>
+            <td>${index + 1}</td>
+            <td><strong>${escapeHtml(line.name)}</strong><br>${escapeHtml(line.description || "")}</td>
+            <td class="num">${numberValue(line.qty).toLocaleString("en-US")}</td>
+            <td class="num">${printMoney(line.price)}</td>
+            <td class="num">${numberValue(calc.discountPercent).toLocaleString("en-US")}%</td>
+            <td class="num">${printMoney(calc.net)}</td>
+            <td class="num">${numberValue(line.vatRate).toLocaleString("en-US")}%</td>
+            <td class="num">${printMoney(calc.vat)}</td>
+            <td class="num">${printMoney(calc.total)}</td>
+          </tr>
+        `;
+      }).join("");
+      return `
+        <table>
+          <thead>
+            <tr>
+              <th>${pt("#")}</th>
+              <th>${pt("Description")}</th>
+              <th class="num">${pt("Qty")}</th>
+              <th class="num">${pt("Price")}</th>
+              <th class="num">${pt("Disc%")}</th>
+              <th class="num">${pt("Net")}</th>
+              <th class="num">${pt("VAT%")}</th>
+              <th class="num">${pt("VAT")}</th>
+              <th class="num">${pt("Total")}</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    const QR_ECC_CODEWORDS_PER_BLOCK = [
+      null,
+      [-1,7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+      [-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28]
+    ];
+    const QR_NUM_ERROR_CORRECTION_BLOCKS = [
+      null,
+      [-1,1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8,8,9,9,10,12,12,12,13,14,15,16,17,18,19,19,20,21,22,24,25],
+      [-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49]
+    ];
+
+    function qrSvg(text) {
+      const qr = makeQr(text || "");
+      const quiet = 4;
+      const size = qr.size + quiet * 2;
+      let path = "";
+      for (let y = 0; y < qr.size; y++) {
+        for (let x = 0; x < qr.size; x++) {
+          if (qr.modules[y][x]) path += "M" + (x + quiet) + "," + (y + quiet) + "h1v1h-1z";
+        }
+      }
+      return `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="ZATCA QR code" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><rect width="${size}" height="${size}" fill="#fff"/><path d="${path}" fill="#000"/></svg>`;
+    }
+
+    function makeQr(text) {
+      const dataBytes = Array.from(new TextEncoder().encode(text));
+      const ecl = 1;
+      let version = 1;
+      for (; version <= 40; version++) {
+        const dataCapacity = getNumDataCodewords(version, ecl) * 8;
+        const countBits = version <= 9 ? 8 : 16;
+        if (4 + countBits + dataBytes.length * 8 <= dataCapacity) break;
+      }
+      if (version > 40) {
+        version = 40;
+        dataBytes.length = Math.min(dataBytes.length, getNumDataCodewords(version, ecl) - 3);
+      }
+      const dataCodewords = encodeQrData(dataBytes, version, ecl);
+      const allCodewords = addEccAndInterleave(dataCodewords, version, ecl);
+      const size = version * 4 + 17;
+      const modules = Array.from({ length: size }, () => Array(size).fill(false));
+      const isFunction = Array.from({ length: size }, () => Array(size).fill(false));
+      drawFunctionPatterns(modules, isFunction, version, ecl, 0);
+      drawCodewords(modules, isFunction, allCodewords);
+      applyMask(modules, isFunction, 0);
+      drawFormatBits(modules, isFunction, ecl, 0);
+      if (version >= 7) drawVersion(modules, isFunction, version);
+      return { size, modules };
+    }
+
+    function encodeQrData(dataBytes, version, ecl) {
+      const bitData = [];
+      appendBits(bitData, 4, 4);
+      appendBits(bitData, dataBytes.length, version <= 9 ? 8 : 16);
+      dataBytes.forEach(byte => appendBits(bitData, byte, 8));
+      const capacityBits = getNumDataCodewords(version, ecl) * 8;
+      appendBits(bitData, 0, Math.min(4, capacityBits - bitData.length));
+      while (bitData.length % 8 !== 0) bitData.push(0);
+      const result = [];
+      for (let i = 0; i < bitData.length; i += 8) {
+        let value = 0;
+        for (let j = 0; j < 8; j++) value = (value << 1) | bitData[i + j];
+        result.push(value);
+      }
+      for (let pad = 0; result.length < getNumDataCodewords(version, ecl); pad ^= 1) {
+        result.push(pad ? 0x11 : 0xEC);
+      }
+      return result;
+    }
+
+    function appendBits(target, value, length) {
+      for (let i = length - 1; i >= 0; i--) target.push((value >>> i) & 1);
+    }
+
+    function getNumRawDataModules(version) {
+      let result = (16 * version + 128) * version + 64;
+      if (version >= 2) {
+        const numAlign = Math.floor(version / 7) + 2;
+        result -= (25 * numAlign - 10) * numAlign - 55;
+        if (version >= 7) result -= 36;
+      }
+      return result;
+    }
+
+    function getNumDataCodewords(version, ecl) {
+      return Math.floor(getNumRawDataModules(version) / 8)
+        - QR_ECC_CODEWORDS_PER_BLOCK[ecl][version] * QR_NUM_ERROR_CORRECTION_BLOCKS[ecl][version];
+    }
+
+    function addEccAndInterleave(data, version, ecl) {
+      const numBlocks = QR_NUM_ERROR_CORRECTION_BLOCKS[ecl][version];
+      const blockEccLen = QR_ECC_CODEWORDS_PER_BLOCK[ecl][version];
+      const rawCodewords = Math.floor(getNumRawDataModules(version) / 8);
+      const numShortBlocks = numBlocks - rawCodewords % numBlocks;
+      const shortBlockLen = Math.floor(rawCodewords / numBlocks);
+      const rsDivisor = reedSolomonComputeDivisor(blockEccLen);
+      const blocks = [];
+      let k = 0;
+      for (let i = 0; i < numBlocks; i++) {
+        const dataLength = shortBlockLen - blockEccLen + (i < numShortBlocks ? 0 : 1);
+        const dataBlock = data.slice(k, k + dataLength);
+        k += dataLength;
+        const ecc = reedSolomonComputeRemainder(dataBlock, rsDivisor);
+        if (i < numShortBlocks) dataBlock.push(0);
+        blocks.push(dataBlock.concat(ecc));
+      }
+      const result = [];
+      for (let i = 0; i < blocks[0].length; i++) {
+        blocks.forEach((block, blockIndex) => {
+          if (i !== shortBlockLen - blockEccLen || blockIndex >= numShortBlocks) {
+            if (i < block.length) result.push(block[i]);
+          }
+        });
+      }
+      return result;
+    }
+
+    function reedSolomonComputeDivisor(degree) {
+      const result = Array(degree).fill(0);
+      result[degree - 1] = 1;
+      let root = 1;
+      for (let i = 0; i < degree; i++) {
+        for (let j = 0; j < degree; j++) {
+          result[j] = reedSolomonMultiply(result[j], root);
+          if (j + 1 < degree) result[j] ^= result[j + 1];
+        }
+        root = reedSolomonMultiply(root, 0x02);
+      }
+      return result;
+    }
+
+    function reedSolomonComputeRemainder(data, divisor) {
+      const result = Array(divisor.length).fill(0);
+      data.forEach(byte => {
+        const factor = byte ^ result.shift();
+        result.push(0);
+        divisor.forEach((coefficient, index) => {
+          result[index] ^= reedSolomonMultiply(coefficient, factor);
+        });
+      });
+      return result;
+    }
+
+    function reedSolomonMultiply(x, y) {
+      let z = 0;
+      for (let i = 7; i >= 0; i--) {
+        z = (z << 1) ^ ((z >>> 7) * 0x11D);
+        z ^= ((y >>> i) & 1) * x;
+      }
+      return z & 0xFF;
+    }
+
+    function drawFunctionPatterns(modules, isFunction, version, ecl, mask) {
+      const size = modules.length;
+      drawFinder(modules, isFunction, 3, 3);
+      drawFinder(modules, isFunction, size - 4, 3);
+      drawFinder(modules, isFunction, 3, size - 4);
+      const align = getAlignmentPositions(version);
+      align.forEach(x => align.forEach(y => {
+        if (!isFunction[y][x]) drawAlignment(modules, isFunction, x, y);
+      }));
+      for (let i = 0; i < size; i++) {
+        if (!isFunction[6][i]) setFunction(modules, isFunction, i, 6, i % 2 === 0);
+        if (!isFunction[i][6]) setFunction(modules, isFunction, 6, i, i % 2 === 0);
+      }
+      drawFormatBits(modules, isFunction, ecl, mask);
+      if (version >= 7) drawVersion(modules, isFunction, version);
+    }
+
+    function setFunction(modules, isFunction, x, y, dark) {
+      modules[y][x] = dark;
+      isFunction[y][x] = true;
+    }
+
+    function drawFinder(modules, isFunction, x, y) {
+      const size = modules.length;
+      for (let dy = -4; dy <= 4; dy++) {
+        for (let dx = -4; dx <= 4; dx++) {
+          const xx = x + dx;
+          const yy = y + dy;
+          if (0 <= xx && xx < size && 0 <= yy && yy < size) {
+            const dist = Math.max(Math.abs(dx), Math.abs(dy));
+            setFunction(modules, isFunction, xx, yy, dist !== 2 && dist !== 4);
+          }
+        }
+      }
+    }
+
+    function drawAlignment(modules, isFunction, x, y) {
+      for (let dy = -2; dy <= 2; dy++) {
+        for (let dx = -2; dx <= 2; dx++) {
+          setFunction(modules, isFunction, x + dx, y + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+        }
+      }
+    }
+
+    function getAlignmentPositions(version) {
+      if (version === 1) return [];
+      const size = version * 4 + 17;
+      const numAlign = Math.floor(version / 7) + 2;
+      const step = version === 32 ? 26 : Math.ceil((version * 4 + 4) / (numAlign * 2 - 2)) * 2;
+      const result = [6];
+      for (let pos = size - 7; result.length < numAlign; pos -= step) {
+        result.splice(1, 0, pos);
+      }
+      return result;
+    }
+
+    function drawFormatBits(modules, isFunction, ecl, mask) {
+      const size = modules.length;
+      const eclBits = ecl === 1 ? 1 : 0;
+      let data = (eclBits << 3) | mask;
+      let rem = data;
+      for (let i = 0; i < 10; i++) rem = (rem << 1) ^ (((rem >>> 9) & 1) * 0x537);
+      const bits = ((data << 10) | rem) ^ 0x5412;
+      for (let i = 0; i <= 5; i++) setFunction(modules, isFunction, 8, i, getBit(bits, i));
+      setFunction(modules, isFunction, 8, 7, getBit(bits, 6));
+      setFunction(modules, isFunction, 8, 8, getBit(bits, 7));
+      setFunction(modules, isFunction, 7, 8, getBit(bits, 8));
+      for (let i = 9; i < 15; i++) setFunction(modules, isFunction, 14 - i, 8, getBit(bits, i));
+      for (let i = 0; i < 8; i++) setFunction(modules, isFunction, size - 1 - i, 8, getBit(bits, i));
+      for (let i = 8; i < 15; i++) setFunction(modules, isFunction, 8, size - 15 + i, getBit(bits, i));
+      setFunction(modules, isFunction, 8, size - 8, true);
+    }
+
+    function drawVersion(modules, isFunction, version) {
+      const size = modules.length;
+      let rem = version;
+      for (let i = 0; i < 12; i++) rem = (rem << 1) ^ (((rem >>> 11) & 1) * 0x1F25);
+      const bits = (version << 12) | rem;
+      for (let i = 0; i < 18; i++) {
+        const dark = getBit(bits, i);
+        setFunction(modules, isFunction, size - 11 + i % 3, Math.floor(i / 3), dark);
+        setFunction(modules, isFunction, Math.floor(i / 3), size - 11 + i % 3, dark);
+      }
+    }
+
+    function getBit(value, index) {
+      return ((value >>> index) & 1) !== 0;
+    }
+
+    function drawCodewords(modules, isFunction, data) {
+      const size = modules.length;
+      let bitIndex = 0;
+      for (let right = size - 1; right >= 1; right -= 2) {
+        if (right === 6) right = 5;
+        for (let vert = 0; vert < size; vert++) {
+          for (let j = 0; j < 2; j++) {
+            const x = right - j;
+            const upward = ((right + 1) & 2) === 0;
+            const y = upward ? size - 1 - vert : vert;
+            if (!isFunction[y][x] && bitIndex < data.length * 8) {
+              modules[y][x] = getBit(data[Math.floor(bitIndex / 8)], 7 - bitIndex % 8);
+              bitIndex++;
+            }
+          }
+        }
+      }
+    }
+
+    function applyMask(modules, isFunction, mask) {
+      const size = modules.length;
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          if (!isFunction[y][x] && maskCondition(mask, x, y)) modules[y][x] = !modules[y][x];
+        }
+      }
+    }
+
+    function maskCondition(mask, x, y) {
+      if (mask === 0) return (x + y) % 2 === 0;
+      if (mask === 1) return y % 2 === 0;
+      if (mask === 2) return x % 3 === 0;
+      if (mask === 3) return (x + y) % 3 === 0;
+      if (mask === 4) return (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0;
+      if (mask === 5) return (x * y) % 2 + (x * y) % 3 === 0;
+      if (mask === 6) return ((x * y) % 2 + (x * y) % 3) % 2 === 0;
+      return ((x + y) % 2 + (x * y) % 3) % 2 === 0;
+    }
+
+    window.addEventListener("afterprint", () => {
+      document.getElementById("printArea").innerHTML = "";
+    });
+
+    render();
+  </script>
+</body>
+</html>

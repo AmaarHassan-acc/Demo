@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seller Settings</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #17202a;
+      --muted: #687382;
+      --line: #dde4ea;
+      --primary: #9bd8ff;
+      --primary-dark: #0a486a;
+      --shadow: 0 8px 22px rgba(20, 32, 45, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.35;
+    }
+
+    .app {
+      width: min(100%, 560px);
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 48px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      min-width: 0;
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      overflow-wrap: anywhere;
+      letter-spacing: 0;
+    }
+
+    .card {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 14px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 10px;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #3a4652;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      font: inherit;
+      padding: 11px 12px;
+      min-height: 43px;
+      outline: none;
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: #7dc7f6;
+      box-shadow: 0 0 0 3px rgba(155, 216, 255, 0.35);
+    }
+
+    button {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      font: inherit;
+      font-weight: 800;
+      min-height: 42px;
+      padding: 10px 13px;
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    button.ghost {
+      border-color: transparent;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .actions button {
+      flex: 1 1 auto;
+    }
+
+    .saved {
+      display: none;
+      color: #087443;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .saved.show {
+      display: block;
+    }
+
+    @media (max-width: 420px) {
+      .split {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <button class="ghost" id="backBtn" type="button"></button>
+      <h1 id="pageTitle"></h1>
+      <button id="languageBtn" type="button"></button>
+    </header>
+
+    <main>
+      <form class="card stack" id="settingsForm">
+        <label><span data-i18n="sellerName"></span>
+          <input name="sellerName" required>
+        </label>
+        <label><span data-i18n="vatNumber"></span>
+          <input name="vatNumber" required>
+        </label>
+        <label><span data-i18n="fullAddress"></span>
+          <textarea name="address" required></textarea>
+        </label>
+        <div class="split">
+          <label><span data-i18n="phone"></span>
+            <input name="phone">
+          </label>
+          <label><span data-i18n="email"></span>
+            <input type="email" name="email">
+          </label>
+        </div>
+        <div class="split">
+          <label><span data-i18n="invoicePrefix"></span>
+            <input name="invoicePrefix" required>
+          </label>
+          <label><span data-i18n="nextInvoiceNumber"></span>
+            <input type="number" min="1" step="1" name="nextInvoiceNumber" required>
+          </label>
+        </div>
+        <div class="actions">
+          <button class="primary" type="submit" data-i18n="saveSettings"></button>
+        </div>
+        <div class="saved" id="savedMsg" data-i18n="saved"></div>
+      </form>
+    </main>
+  </div>
+
+  <script>
+    const STORE = {
+      settings: "zatca-maker.settings",
+      language: "zatca-maker.language"
+    };
+
+    const defaultSettings = {
+      sellerName: "",
+      vatNumber: "",
+      address: "",
+      phone: "",
+      email: "",
+      invoicePrefix: "INV-",
+      nextInvoiceNumber: 1
+    };
+
+    const I18N = {
+      en: {
+        sellerSettings: "Seller Settings",
+        back: "Back",
+        sellerName: "Seller Name",
+        vatNumber: "VAT Number",
+        fullAddress: "Full Address",
+        phone: "Phone",
+        email: "Email",
+        invoicePrefix: "Invoice Prefix",
+        nextInvoiceNumber: "Next Invoice Number",
+        saveSettings: "Save Settings",
+        saved: "Saved"
+      },
+      ar: {
+        sellerSettings: "إعدادات البائع",
+        back: "رجوع",
+        sellerName: "اسم البائع",
+        vatNumber: "الرقم الضريبي",
+        fullAddress: "العنوان الكامل",
+        phone: "الهاتف",
+        email: "البريد الإلكتروني",
+        invoicePrefix: "بادئة الفاتورة",
+        nextInvoiceNumber: "رقم الفاتورة التالي",
+        saveSettings: "حفظ الإعدادات",
+        saved: "تم الحفظ"
+      }
+    };
+
+    let lang = localStorage.getItem(STORE.language) === "ar" ? "ar" : "en";
+
+    function t(key) {
+      return I18N[lang][key] || I18N.en[key] || key;
+    }
+
+    function readSettings() {
+      try {
+        const raw = localStorage.getItem(STORE.settings);
+        return raw ? { ...defaultSettings, ...JSON.parse(raw) } : { ...defaultSettings };
+      } catch (error) {
+        return { ...defaultSettings };
+      }
+    }
+
+    function writeSettings(settings) {
+      localStorage.setItem(STORE.settings, JSON.stringify(settings));
+    }
+
+    function renderLanguage() {
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.title = t("sellerSettings");
+      document.getElementById("pageTitle").textContent = t("sellerSettings");
+      document.getElementById("backBtn").textContent = t("back");
+      document.getElementById("languageBtn").textContent = lang === "ar" ? "English" : "العربية";
+      document.querySelectorAll("[data-i18n]").forEach(node => {
+        node.textContent = t(node.dataset.i18n);
+      });
+    }
+
+    function fillForm() {
+      const settings = readSettings();
+      const form = document.getElementById("settingsForm");
+      form.sellerName.value = settings.sellerName || "";
+      form.vatNumber.value = settings.vatNumber || "";
+      form.address.value = settings.address || "";
+      form.phone.value = settings.phone || "";
+      form.email.value = settings.email || "";
+      form.invoicePrefix.value = settings.invoicePrefix || "INV-";
+      form.nextInvoiceNumber.value = Math.max(1, Number(settings.nextInvoiceNumber) || 1);
+    }
+
+    function saveSettings(event) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      writeSettings({
+        sellerName: form.sellerName.value.trim(),
+        vatNumber: form.vatNumber.value.trim(),
+        address: form.address.value.trim(),
+        phone: form.phone.value.trim(),
+        email: form.email.value.trim(),
+        invoicePrefix: form.invoicePrefix.value.trim() || "INV-",
+        nextInvoiceNumber: Math.max(1, Math.floor(Number(form.nextInvoiceNumber.value) || 1))
+      });
+      const saved = document.getElementById("savedMsg");
+      saved.classList.add("show");
+      window.setTimeout(() => saved.classList.remove("show"), 1600);
+    }
+
+    document.getElementById("backBtn").addEventListener("click", () => {
+      location.href = "index.html";
+    });
+
+    document.getElementById("languageBtn").addEventListener("click", () => {
+      lang = lang === "ar" ? "en" : "ar";
+      localStorage.setItem(STORE.language, lang);
+      renderLanguage();
+    });
+
+    document.getElementById("settingsForm").addEventListener("submit", saveSettings);
+
+    renderLanguage();
+    fillForm();
+  </script>
+</body>
+</html>
